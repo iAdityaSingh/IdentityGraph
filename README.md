@@ -1,5 +1,8 @@
 # IdentityGraph
 
+**[🔗 Live Demo](https://identitygraph.onrender.com)** — try it yourself, no install needed
+*(free-tier hosting: first load may take ~20–30 seconds to wake up)*
+
 Graph-based identity attack path & privilege risk analyzer.
 
 A tool that models an organization's identity and access graph (Active
