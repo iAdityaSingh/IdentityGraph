@@ -1,0 +1,34 @@
+{
+  "description": "Sample hybrid AD + SAP access model for a fictional org 'Contoso Retail'. Not real data.",
+  "entities": [
+    { "id": "user:jsmith", "type": "user", "name": "J. Smith", "dept": "AP Clerk" },
+    { "id": "user:rpatel", "type": "user", "name": "R. Patel", "dept": "Procurement" },
+    { "id": "user:mchen",  "type": "user", "name": "M. Chen",  "dept": "IT Helpdesk" },
+    { "id": "user:svc_backup", "type": "user", "name": "svc_backup_agent", "dept": "Service Account" },
+
+    { "id": "group:helpdesk_admins", "type": "group", "name": "Helpdesk Admins" },
+    { "id": "group:domain_users",    "type": "group", "name": "Domain Users" },
+    { "id": "group:backup_operators","type": "group", "name": "Backup Operators" },
+    { "id": "group:domain_admins",   "type": "group", "name": "Domain Admins" },
+
+    { "id": "sap_role:ZAP_VENDOR_CREATE", "type": "sap_role", "name": "Create Vendor Master (FK01)" },
+    { "id": "sap_role:ZAP_PAYMENT_APPROVE","type": "sap_role", "name": "Approve Outgoing Payment (F110)" },
+    { "id": "sap_role:ZAP_PO_CREATE",      "type": "sap_role", "name": "Create Purchase Order (ME21N)" },
+    { "id": "sap_role:ZAP_GR_POST",        "type": "sap_role", "name": "Post Goods Receipt (MIGO)" },
+    { "id": "sap_auth:SAP_ALL", "type": "sap_role", "name": "SAP_ALL (full system access)" }
+  ],
+  "edges": [
+    { "from": "user:jsmith", "to": "sap_role:ZAP_VENDOR_CREATE", "relation": "has_role" },
+    { "from": "user:jsmith", "to": "sap_role:ZAP_PAYMENT_APPROVE", "relation": "has_role" },
+
+    { "from": "user:rpatel", "to": "sap_role:ZAP_PO_CREATE", "relation": "has_role" },
+    { "from": "user:rpatel", "to": "sap_role:ZAP_GR_POST", "relation": "has_role" },
+
+    { "from": "user:mchen", "to": "group:helpdesk_admins", "relation": "member_of" },
+    { "from": "group:helpdesk_admins", "to": "group:backup_operators", "relation": "nested_in" },
+    { "from": "group:backup_operators", "to": "group:domain_admins", "relation": "can_reset_password_of" },
+
+    { "from": "user:svc_backup", "to": "group:backup_operators", "relation": "member_of" },
+    { "from": "group:domain_admins", "to": "sap_auth:SAP_ALL", "relation": "grants" }
+  ]
+}

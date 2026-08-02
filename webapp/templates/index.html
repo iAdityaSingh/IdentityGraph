@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IdentityGraph — Identity Attack Path & Privilege Risk Analyzer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">&#9673;</span>
+    <div>
+      <h1>IdentityGraph</h1>
+      <p class="brand-sub">Identity attack path & privilege risk analyzer</p>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <button id="resetBtn" class="btn btn-ghost">Reset to sample data</button>
+    <button id="runBtn" class="btn btn-primary">
+      <span class="run-icon">&#9654;</span> Run analysis
+    </button>
+  </div>
+</header>
+
+<main class="layout">
+
+  <!-- LEFT: forms -->
+  <section class="panel forms-panel">
+    <div class="card">
+      <h2 class="card-title">Add member</h2>
+      <p class="card-hint">Adds a person (a "user" node) to the graph.</p>
+      <form id="addMemberForm" class="stacked-form">
+        <label>ID <span class="req">*</span>
+          <input type="text" name="id" placeholder="user:kgowda" required>
+        </label>
+        <label>Display name <span class="req">*</span>
+          <input type="text" name="name" placeholder="K. Gowda" required>
+        </label>
+        <label>Department
+          <input type="text" name="dept" placeholder="Finance">
+        </label>
+        <button type="submit" class="btn btn-secondary btn-block">Add member</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">Add access node</h2>
+      <p class="card-hint">A group, SAP role, or critical permission the graph can point to.</p>
+      <form id="addNodeForm" class="stacked-form">
+        <label>ID <span class="req">*</span>
+          <input type="text" name="id" placeholder="sap_role:ZAP_GL_POST" required>
+        </label>
+        <label>Display name <span class="req">*</span>
+          <input type="text" name="name" placeholder="Post GL Journal Entry" required>
+        </label>
+        <label>Type <span class="req">*</span>
+          <select name="type" required>
+            <option value="group">Group</option>
+            <option value="sap_role">SAP role</option>
+          </select>
+        </label>
+        <button type="submit" class="btn btn-secondary btn-block">Add access node</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">Grant access</h2>
+      <p class="card-hint">Connects two existing entities in the graph.</p>
+      <form id="grantForm" class="stacked-form">
+        <label>From <span class="req">*</span>
+          <select name="from" id="fromSelect" required></select>
+        </label>
+        <label>Relation <span class="req">*</span>
+          <select name="relation" required>
+            <option value="has_role">has_role</option>
+            <option value="member_of">member_of</option>
+            <option value="nested_in">nested_in</option>
+            <option value="grants">grants</option>
+            <option value="can_reset_password_of">can_reset_password_of</option>
+          </select>
+        </label>
+        <label>To <span class="req">*</span>
+          <select name="to" id="toSelect" required></select>
+        </label>
+        <button type="submit" class="btn btn-primary btn-block">Grant access</button>
+      </form>
+    </div>
+
+    <div id="formMessage" class="form-message" hidden></div>
+  </section>
+
+  <!-- CENTER: graph -->
+  <section class="panel graph-panel">
+    <div class="panel-header">
+      <h2 class="card-title">Access graph</h2>
+      <span id="graphMeta" class="graph-meta">&mdash;</span>
+    </div>
+    <div class="graph-canvas-wrap">
+      <svg id="graphSvg" viewBox="0 0 900 640" preserveAspectRatio="xMidYMid meet"></svg>
+    </div>
+    <div class="legend">
+      <span><i class="dot dot-user"></i> User</span>
+      <span><i class="dot dot-group"></i> Group</span>
+      <span><i class="dot dot-role"></i> SAP role</span>
+      <span><i class="dot dot-critical"></i> Critical target</span>
+      <span><i class="line line-path"></i> Attack path (after run)</span>
+    </div>
+  </section>
+
+  <!-- RIGHT: current access list -->
+  <section class="panel list-panel">
+    <div class="panel-header">
+      <h2 class="card-title">Current access grants</h2>
+    </div>
+    <div id="edgeList" class="edge-list"></div>
+  </section>
+
+</main>
+
+<!-- RESULTS -->
+<section id="resultsSection" class="results-section" hidden>
+  <div class="results-header">
+    <h2>Analysis results</h2>
+    <span id="resultsSummary" class="results-summary"></span>
+  </div>
+  <div class="results-grid">
+    <div class="results-col">
+      <h3>Privilege escalation paths</h3>
+      <div id="pathResults" class="finding-list"></div>
+    </div>
+    <div class="results-col">
+      <h3>Segregation of Duties conflicts</h3>
+      <div id="sodResults" class="finding-list"></div>
+    </div>
+  </div>
+</section>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
